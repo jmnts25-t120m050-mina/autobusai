@@ -1,0 +1,127 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "companies": {
+      "$company_id": {
+        ".read": "auth != null && root.child('employees').child(auth.uid).child('company').val() === $company_id",
+        "company_name": {
+          ".write": "auth != null && newData.parent().parent().parent().child('employees').child(auth.uid).child('company').val() === $company_id && newData.exists() && (!data.exists() || data.val().toLowerCase().replace('~', '~0').replace('.', '~1').replace('#', '~2').replace('$', '~3').replace('[', '~4').replace(']', '~5').replace('/', '~6') === newData.val().toLowerCase().replace('~', '~0').replace('.', '~1').replace('#', '~2').replace('$', '~3').replace('[', '~4').replace(']', '~5').replace('/', '~6') || !newData.parent().parent().parent().child('company_names').child(data.val().toLowerCase().replace('~', '~0').replace('.', '~1').replace('#', '~2').replace('$', '~3').replace('[', '~4').replace(']', '~5').replace('/', '~6')).exists())",
+          ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 30 && newData.val().matches(/^[^ ](.*[^ ])?$/) && newData.parent().parent().parent().child('company_names').child(newData.val().toLowerCase().replace('~', '~0').replace('.', '~1').replace('#', '~2').replace('$', '~3').replace('[', '~4').replace(']', '~5').replace('/', '~6')).child('id').val() === $company_id"
+        },
+        "company_code": {
+          ".write": "auth != null && newData.parent().parent().parent().child('employees').child(auth.uid).child('company').val() === $company_id && newData.exists()",
+          ".validate": "newData.isNumber() && newData.val() >= 100000 && newData.val() <= 999999999999 && newData.val() % 1 === 0"
+        },
+        "address": {
+          ".write": "auth != null && newData.parent().parent().parent().child('employees').child(auth.uid).child('company').val() === $company_id",
+          ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 90"
+        },
+        "email": {
+          ".write": "auth != null && newData.parent().parent().parent().child('employees').child(auth.uid).child('company').val() === $company_id",
+          ".validate": "newData.isString() && newData.val().matches(/^[^ @]+@[^ @]+\\.[^ @]+$/)"
+        },
+        "phone": {
+          ".write": "auth != null && newData.parent().parent().parent().child('employees').child(auth.uid).child('company').val() === $company_id",
+          ".validate": "newData.isString() && newData.val().matches(/^\\+370\\d{8}$/)"
+        },
+        "employees": {
+          "$uid": {
+            ".write": "auth != null && $uid === auth.uid && (newData.exists() ? newData.parent().parent().parent().parent().child('employees').child(auth.uid).child('company').val() === $company_id : !newData.parent().parent().parent().parent().child('employees').child($uid).exists())",
+            ".validate": "newData.val() === true"
+          }
+        },
+        "routes": {
+          "$route_id": {
+            ".write": "auth != null && root.child('employees').child(auth.uid).child('company').val() === $company_id && (newData.exists() ? newData.parent().parent().parent().parent().child('routes').child($route_id).child('company').val() === $company_id : !newData.parent().parent().parent().parent().child('routes').child($route_id).exists())",
+            ".validate": "newData.val() === true"
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "employees": {
+      ".indexOn": [
+        "company"
+      ],
+      ".read": "auth != null && root.child('employees').child(auth.uid).exists() && query.orderByChild === 'company' && query.equalTo === root.child('employees').child(auth.uid).child('company').val()",
+      "$uid": {
+        ".read": "auth != null && ($uid === auth.uid || (data.exists() && data.child('company').val() === root.child('employees').child(auth.uid).child('company').val()))",
+        ".write": "auth != null && $uid === auth.uid && (newData.exists() ? newData.hasChildren(['email', 'first_name', 'last_name', 'company']) : !newData.parent().parent().child('companies').child(data.child('company').val()).child('employees').child($uid).exists())",
+        "email": {
+          ".validate": "newData.isString() && newData.val().matches(/^[^ @]+@[^ @]+\\.[^ @]+$/) && newData.val() === auth.token.email"
+        },
+        "first_name": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20 && newData.val().matches(/^[^ ](.*[^ ])?$/)"
+        },
+        "last_name": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20 && newData.val().matches(/^[^ ](.*[^ ])?$/)"
+        },
+        "phone": {
+          ".validate": "newData.isString() && newData.val().matches(/^\\+370\\d{8}$/)"
+        },
+        "company": {
+          ".validate": "newData.isString() && (!data.exists() || data.val() === newData.val()) && newData.parent().parent().parent().child('companies').child(newData.val()).hasChildren(['company_name', 'company_code']) && newData.parent().parent().parent().child('companies').child(newData.val()).child('employees').child($uid).val() === true"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "routes": {
+      ".read": true,
+      ".indexOn": [
+        "company",
+        "route_number"
+      ],
+      "$route_id": {
+        ".write": "auth != null && root.child('employees').child(auth.uid).child('company').val() !== null && (!data.exists() || data.child('company').val() === root.child('employees').child(auth.uid).child('company').val()) && (newData.exists() ? (newData.child('company').val() === root.child('employees').child(auth.uid).child('company').val() && newData.hasChildren(['route_number', 'fwd', 'back']) && newData.child('fwd').hasChildren(['0', '1']) && newData.child('back').hasChildren(['0', '1']) && newData.parent().parent().child('companies').child(root.child('employees').child(auth.uid).child('company').val()).child('routes').child($route_id).val() === true) : !newData.parent().parent().child('companies').child(root.child('employees').child(auth.uid).child('company').val()).child('routes').child($route_id).exists()) && (!data.exists() || (newData.exists() && data.child('route_number').val().toLowerCase().replace('~', '~0').replace('.', '~1').replace('#', '~2').replace('$', '~3').replace('[', '~4').replace(']', '~5').replace('/', '~6') === newData.child('route_number').val().toLowerCase().replace('~', '~0').replace('.', '~1').replace('#', '~2').replace('$', '~3').replace('[', '~4').replace(']', '~5').replace('/', '~6')) || !newData.parent().parent().child('route_numbers').child(data.child('route_number').val().toLowerCase().replace('~', '~0').replace('.', '~1').replace('#', '~2').replace('$', '~3').replace('[', '~4').replace(']', '~5').replace('/', '~6')).exists())",
+        "route_number": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 4 && newData.val().matches(/^[^ ](.*[^ ])?$/) && newData.parent().parent().parent().child('route_numbers').child(newData.val().toLowerCase().replace('~', '~0').replace('.', '~1').replace('#', '~2').replace('$', '~3').replace('[', '~4').replace(']', '~5').replace('/', '~6')).val() === $route_id"
+        },
+        "fwd": {
+          ".validate": "newData.hasChildren(['0', '1'])",
+          "$i": {
+            ".validate": "$i.matches(/^\\d+$/) && newData.isString() && newData.val().length >= 5 && newData.val().length <= 30"
+          }
+        },
+        "back": {
+          ".validate": "newData.hasChildren(['0', '1'])",
+          "$i": {
+            ".validate": "$i.matches(/^\\d+$/) && newData.isString() && newData.val().length >= 5 && newData.val().length <= 30"
+          }
+        },
+        "company": {
+          ".validate": "newData.isString()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "company_names": {
+      ".read": true,
+      "$key": {
+        ".write": "auth != null && (newData.exists() ? ((!data.exists() || data.child('id').val() === newData.child('id').val()) && newData.hasChildren(['id', 'name']) && newData.parent().parent().child('employees').child(auth.uid).child('company').val() === newData.child('id').val()) : (root.child('employees').child(auth.uid).child('company').val() === data.child('id').val() && newData.parent().parent().child('companies').child(data.child('id').val()).child('company_name').val().toLowerCase().replace('~', '~0').replace('.', '~1').replace('#', '~2').replace('$', '~3').replace('[', '~4').replace(']', '~5').replace('/', '~6') !== $key))",
+        "id": {
+          ".validate": "newData.isString()"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().toLowerCase().replace('~', '~0').replace('.', '~1').replace('#', '~2').replace('$', '~3').replace('[', '~4').replace(']', '~5').replace('/', '~6') === $key && newData.parent().parent().parent().child('companies').child(newData.parent().child('id').val()).child('company_name').val() === newData.val()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "route_numbers": {
+      ".read": true,
+      "$key": {
+        ".write": "auth != null && root.child('employees').child(auth.uid).child('company').val() !== null && (newData.exists() ? ((!data.exists() || data.val() === newData.val()) && newData.parent().parent().child('routes').child(newData.val()).child('company').val() === root.child('employees').child(auth.uid).child('company').val()) : (root.child('routes').child(data.val()).child('company').val() === root.child('employees').child(auth.uid).child('company').val() && (!newData.parent().parent().child('routes').child(data.val()).exists() || newData.parent().parent().child('routes').child(data.val()).child('route_number').val().toLowerCase().replace('~', '~0').replace('.', '~1').replace('#', '~2').replace('$', '~3').replace('[', '~4').replace(']', '~5').replace('/', '~6') !== $key)))",
+        ".validate": "newData.isString() && newData.parent().parent().child('routes').child(newData.val()).child('route_number').val().toLowerCase().replace('~', '~0').replace('.', '~1').replace('#', '~2').replace('$', '~3').replace('[', '~4').replace(']', '~5').replace('/', '~6') === $key"
+      }
+    }
+  }
+}

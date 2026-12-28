@@ -1,0 +1,36 @@
+<div class="card my-3">
+  <h1 class="card-header fs-6 fw-normal lh-base" tabindex="-1" #heading>
+    Autobusai
+    @if (routes.isLoading()) {
+      <app-spinner />
+    }
+  </h1>
+  <div class="card-body">
+    <label class="form-label" for="search">Paieška pagal stotelę</label>
+    <input class="form-control" type="search" id="search" autocomplete="off" [formField]="search" />
+  </div>
+</div>
+
+<div class="visually-hidden" role="status">
+  @if (deletedNumber()) {
+    Maršrutas {{ deletedNumber() }} ištrintas.
+  }
+</div>
+
+@if (routes.error()) {
+  <div class="alert alert-danger" role="alert">Nepavyko įkelti maršrutų. Bandykite vėliau.</div>
+} @else {
+  <div class="row row-cols-1 row-cols-md-2 g-3">
+    @for (route of filteredRoutes(); track route.id) {
+      <app-route-card
+        class="col"
+        [route]="route"
+        [editable]="route.company === companyId()"
+        (deleted)="onDeleted($event)"
+      />
+    }
+  </div>
+  @if (routes.hasValue() && !filteredRoutes().length) {
+    <p role="status">Maršrutų nerasta.</p>
+  }
+}

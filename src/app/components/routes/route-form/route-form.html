@@ -1,0 +1,42 @@
+<div class="card mt-3">
+  <h1 class="card-header fs-6 fw-normal lh-base">
+    {{ id() ? 'Redaguoti autobusą' : 'Naujas autobusas' }}
+    @if (existing.isLoading() || form().submitting()) {
+      <app-spinner />
+    }
+  </h1>
+  <div class="card-body">
+    @if (ready()) {
+      <form [formRoot]="form">
+        <app-text-field
+          fieldId="route-number"
+          label="Maršruto nr."
+          autocomplete="off"
+          [field]="form.route_number"
+        />
+        <div class="row">
+          <app-stop-list
+            class="col-md-6"
+            listId="fwd"
+            label="Maršrutas pirmyn"
+            [stops]="form.fwd"
+          />
+          <app-stop-list
+            class="col-md-6"
+            listId="back"
+            label="Maršrutas atgal"
+            [stops]="form.back"
+          />
+        </div>
+        @if (error()) {
+          <div class="alert alert-danger" role="alert">{{ error() }}</div>
+        }
+        <button type="submit" class="btn btn-success" [disabled]="form().submitting()">
+          Išsaugoti
+        </button>
+      </form>
+    } @else if (loadError()) {
+      <div class="alert alert-danger mb-0" role="alert">{{ loadError() }}</div>
+    }
+  </div>
+</div>

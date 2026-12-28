@@ -10,6 +10,28 @@ This project was generated using [Angular CLI](https://github.com/angular/angula
 npm install
 ```
 
+## Firebase paruošimas
+
+1. Firebase konsolėje įjunkite **Authentication → Email/Password** ir sukurkite **Realtime Database**.
+2. `database.rules.json` turinį įkelkite į **Realtime Database → Rules** ir paspauskite **Publish**.
+3. Įrašykite `apiUrl` (duombazės šaknies adresas be `/` gale) ir `apiKey` (Web API Key) į
+   `src/environments/environment.development.ts` (`ng serve`) ir `src/environments/environment.ts` (`ng build`).
+
+### Duomenų struktūra
+
+| Kelias                | Turinys                                                         | Kas mato           |
+| --------------------- | --------------------------------------------------------------- | ------------------ |
+| `companies/{id}`      | Įmonė; `employees` ir `routes` saugomi kaip `{ id: true }`      | Įmonės darbuotojai |
+| `employees/{uid}`     | Darbuotojas; raktas – Firebase Authentication vartotojo `uid`   | Įmonės darbuotojai |
+| `routes/{id}`         | Maršrutas                                                       | Visi               |
+| `company_names/{key}` | `{ id, name }` – registracijos sąrašui ir pavadinimo unikalumui | Visi               |
+| `route_numbers/{key}` | Maršruto `id` – numerio unikalumui                              | Visi               |
+
+Paskutiniai du mazgai yra pagalbiniai: Realtime Database taisyklės negali ieškoti per visus įrašus,
+todėl unikalumas tikrinamas pagal raktą. Raktas gaunamas funkcija `toKey` (`src/app/utils/text.ts`),
+o ta pati logika pakartota taisyklėse. Susiję įrašai visada keičiami viena užklausa, todėl
+rankiniu būdu konsolėje pridėtas maršrutas ar įmonė turi turėti ir pagalbinį įrašą.
+
 ## Development server
 
 To start a local development server, run:

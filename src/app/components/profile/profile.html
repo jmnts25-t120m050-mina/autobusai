@@ -1,0 +1,56 @@
+<div class="card mt-3">
+  <h1 class="card-header fs-6 fw-normal lh-base">
+    Vartotojas
+    @if (account.isLoading() || form().submitting() || deleting()) {
+      <app-spinner />
+    }
+  </h1>
+  <div class="card-body">
+    @if (account.hasValue()) {
+      <form [formRoot]="form">
+        <div class="row">
+          <fieldset class="col-md-6">
+            <legend class="fs-5">Darbuotojas</legend>
+            <app-text-field
+              fieldId="email"
+              label="El. paštas"
+              type="email"
+              autocomplete="email"
+              [field]="form.email"
+            />
+            <app-employee-fields [fields]="form.employee" />
+          </fieldset>
+          <fieldset class="col-md-6">
+            <legend class="fs-5">Įmonė</legend>
+            <app-company-fields [fields]="form.company" />
+          </fieldset>
+        </div>
+        <button
+          type="submit"
+          class="btn btn-success"
+          [disabled]="form().submitting() || deleting()"
+        >
+          Išsaugoti
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger float-end"
+          [disabled]="form().submitting() || deleting()"
+          (click)="deleteAccount()"
+        >
+          Ištrinti paskyrą
+        </button>
+      </form>
+    } @else if (account.error()) {
+      <div class="alert alert-danger mb-0" role="alert">Nepavyko įkelti vartotojo duomenų.</div>
+    }
+    <div role="status">
+      @if (message()) {
+        <div class="alert alert-success mt-3 mb-0">{{ message() }}</div>
+      }
+    </div>
+    @if (error()) {
+      <div class="alert alert-danger mt-3 mb-0" role="alert">{{ error() }}</div>
+    }
+  </div>
+</div>

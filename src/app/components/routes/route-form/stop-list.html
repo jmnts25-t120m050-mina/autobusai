@@ -1,0 +1,36 @@
+<fieldset class="mb-3">
+  <legend class="fs-5">{{ label() }}</legend>
+  @for (stop of stops(); track $index) {
+    @let id = listId() + '-' + $index;
+    @let invalid = stop().touched() && stop().invalid();
+    <div class="mb-2">
+      <label class="visually-hidden" [for]="id">{{ label() }}: {{ $index + 1 }} stotelė</label>
+      <div class="input-group">
+        <span class="input-group-text" aria-hidden="true">{{ $index + 1 }}</span>
+        <input
+          class="form-control"
+          type="text"
+          autocomplete="off"
+          [id]="id"
+          [class.is-invalid]="invalid"
+          [attr.aria-invalid]="invalid"
+          [attr.aria-describedby]="invalid ? id + '-error' : null"
+          [formField]="stop"
+        />
+        <button
+          type="button"
+          class="btn btn-outline-danger"
+          [attr.aria-label]="'Ištrinti ' + ($index + 1) + ' stotelę: ' + label()"
+          [disabled]="stops().length <= minStops"
+          (click)="remove($index)"
+        >
+          Ištrinti
+        </button>
+      </div>
+      <app-field-error [field]="stop" [errorId]="id + '-error'" />
+    </div>
+  }
+  <button type="button" class="btn btn-info" (click)="add()">
+    Pridėti stotelę<span class="visually-hidden">: {{ label() }}</span>
+  </button>
+</fieldset>
